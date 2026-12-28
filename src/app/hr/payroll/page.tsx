@@ -1,19 +1,22 @@
 'use client';
 
 import React from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import HRAttendanceShell from '@/components/hr-attendance/HRAttendanceShell';
+import PayrollModule from '@/components/hr-attendance/PayrollModule';
 
 export default function HRPayrollPage() {
   return (
-    <main className="page-fade-in" style={{ position: 'relative', width: '100%', paddingBottom: '100px' }}>
-      <Header
-        category="H.R & Management"
-        title="Payroll"
-        description="Payroll processing, tax deductions, and salary disbarment."
-      />
-      <Footer />
-      <div className="bottom-left-pattern" />
-    </main>
+    <HRAttendanceShell title="Payroll" showMonthPicker={false} inlineFilters={true}>
+      {({ employees, selectedYear, selectedMonthIdx, onSaved, filterControls, monthPickerControl }) => (
+        <PayrollModule
+          employees={employees}
+          selectedYear={selectedYear}
+          selectedMonthIdx={selectedMonthIdx}
+          onSaved={onSaved}
+          filterControls={filterControls}
+          monthPickerControl={monthPickerControl}
+        />
+      )}
+    </HRAttendanceShell>
   );
 }

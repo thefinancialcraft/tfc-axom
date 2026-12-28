@@ -13,6 +13,7 @@ import {
   FileText,
   TrendingUp,
   DollarSign,
+  Building2,
   Users,
   UserPlus,
   UserCheck,
@@ -29,6 +30,7 @@ interface SubNavItem {
   label: string;
   href: string;
   icon: React.ReactNode;
+  subItems?: Array<{ label: string; href: string }>;
 }
 
 interface NavCategory {
@@ -42,6 +44,9 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [profileData, setProfileData] = useState<any>(null);
+  const [openSubGroups, setOpenSubGroups] = useState<Record<string, boolean>>({
+    '/hr/attendance': true,
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -71,8 +76,9 @@ export default function Sidebar() {
       items: [
         { label: 'Attendance Record', href: '/attendance/records', icon: <ClipboardList size={15} /> },
         { label: 'Activities', href: '/attendance/activities', icon: <Activity size={15} /> },
-        { label: 'Paid Leaves', href: '/attendance/paid-leaves', icon: <CalendarOff size={15} /> },
+        { label: 'Holidays & Leaves', href: '/attendance/paid-leaves', icon: <CalendarOff size={15} /> },
         { label: 'Salary', href: '/attendance/salary', icon: <Wallet size={15} /> },
+        { label: 'Rules & Timing', href: '/attendance/rules-timing', icon: <Clock size={15} /> },
       ]
     },
     {
@@ -81,9 +87,19 @@ export default function Sidebar() {
       icon: <Briefcase size={18} />,
       items: [
         { label: 'Employees', href: '/hr/employees', icon: <Users size={15} /> },
-        { label: 'Attendance', href: '/hr/attendance', icon: <Clock size={15} /> },
+        {
+          label: 'Attendance',
+          href: '/hr/attendance',
+          icon: <Clock size={15} />,
+          subItems: [
+            { label: 'Overview', href: '/hr/attendance' },
+            { label: 'Summary', href: '/hr/attendance/summary' },
+            { label: 'Templates', href: '/hr/attendance/templates' },
+            { label: 'Holidays', href: '/hr/attendance/holidays' },
+            { label: 'Leaves', href: '/hr/attendance/leaves' },
+          ],
+        },
         { label: 'Recruitment', href: '/hr/recruitment', icon: <FileText size={15} /> },
-        { label: 'Performance', href: '/hr/performance', icon: <TrendingUp size={15} /> },
         { label: 'Payroll', href: '/hr/payroll', icon: <DollarSign size={15} /> },
       ]
     },
@@ -191,15 +207,87 @@ export default function Sidebar() {
                 <div className="sidebar-subnav-container">
                   {category.items.map((item) => {
                     const isActive = isItemActive(item.href);
+                    const subItems = (item as { subItems?: Array<{ label: string; href: string }> }).subItems;
+                    const isGroupActive = subItems
+                      ? pathname.startsWith(item.href)
+                      : isActive;
+                    const isSubOpen = Boolean(openSubGroups[item.href]);
+
                     return (
-                      <Link
-                        key={item.label}
-                        href={item.href}
-                        className={`sidebar-sublink ${isActive ? 'active' : ''}`}
-                      >
-                        <span className="sidebar-sublink-icon">{item.icon}</span>
-                        <span>{item.label}</span>
-                      </Link>
+                      <div key={item.label}>
+                        {subItems ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenSubGroups((prev) => ({
+                                ...prev,
+                                [item.href]: !prev[item.href],
+                              }))
+                            }
+                            className="sidebar-sublink"
+                            style={{
+                              width: '100%',
+                              background: 'transparent',
+                              border: 'none',
+                              justifyContent: 'space-between',
+                              cursor: 'pointer',
+                              ...(isGroupActive ? { color: '#FFFFFF', fontWeight: 600 } : {}),
+                            }}
+                          >
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                              <span className="sidebar-sublink-icon">{item.icon}</span>
+                              <span>{item.label}</span>
+                            </span>
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                color: '#888',
+                                transform: isSubOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
+                              }}
+                            >
+                              <ChevronDown size={14} />
+                            </span>
+                          </button>
+                        ) : (
+                          <Link
+                            href={item.href}
+                            className={`sidebar-sublink ${isActive ? 'active' : ''}`}
+                          >
+                            <span className="sidebar-sublink-icon">{item.icon}</span>
+                            <span>{item.label}</span>
+                          </Link>
+                        )}
+                        {subItems && (
+                          <div
+                            style={{
+                              display: 'grid',
+                              gridTemplateRows: isSubOpen ? '1fr' : '0fr',
+                              opacity: isSubOpen ? 1 : 0,
+                              transition: 'grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease',
+                            }}
+                          >
+                            <div style={{ overflow: 'hidden' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', paddingLeft: '28px', marginTop: '2px', marginBottom: '6px' }}>
+                                {subItems.map((sub) => {
+                                  const isSubActive = pathname === sub.href;
+                                  return (
+                                    <Link
+                                      key={sub.href}
+                                      href={sub.href}
+                                      className={`sidebar-sublink ${isSubActive ? 'active' : ''}`}
+                                      style={{ fontSize: '12.5px', padding: '6px 10px' }}
+                                    >
+                                      <span>{sub.label}</span>
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
@@ -207,6 +295,17 @@ export default function Sidebar() {
             </div>
           );
         })}
+
+        {/* Standalone Org Details Link */}
+        <div style={{ marginTop: '4px' }}>
+          <Link
+            href="/hr/org-details"
+            className={`sidebar-link ${isItemActive('/hr/org-details') ? 'active' : ''}`}
+          >
+            <Building2 size={18} />
+            <span>Org Details</span>
+          </Link>
+        </div>
       </nav>
 
       {/* Footer Profile & Logout */}

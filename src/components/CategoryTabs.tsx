@@ -27,8 +27,9 @@ interface TabItem {
 const attendanceTabs: TabItem[] = [
   { label: 'Attendance Record', href: '/attendance/records', icon: <ClipboardList size={16} /> },
   { label: 'Activities', href: '/attendance/activities', icon: <Activity size={16} /> },
-  { label: 'Paid Leaves', href: '/attendance/paid-leaves', icon: <CalendarOff size={16} /> },
+  { label: 'Holidays & Leaves', href: '/attendance/paid-leaves', icon: <CalendarOff size={16} /> },
   { label: 'Salary', href: '/attendance/salary', icon: <Wallet size={16} /> },
+  { label: 'Rules & Timing', href: '/attendance/rules-timing', icon: <Clock size={16} /> },
 ];
 
 const hrTabs: TabItem[] = [

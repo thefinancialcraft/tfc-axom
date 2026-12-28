@@ -30,10 +30,16 @@ export default function TopHeader() {
       case '/dashboard': return 'Dashboard';
       case '/attendance/records': return 'Attendance Records';
       case '/attendance/activities': return 'Activities';
-      case '/attendance/paid-leaves': return 'Paid Leaves';
+      case '/attendance/paid-leaves': return 'Holidays & Leaves';
       case '/attendance/salary': return 'Salary';
+      case '/attendance/rules-timing': return 'Rules & Timing';
       case '/hr/employees': return 'Employees';
-      case '/hr/attendance': return 'H.R Attendance';
+      case '/hr/attendance': return 'H.R Attendance • Overview';
+      case '/hr/attendance/summary': return 'H.R Attendance • Summary';
+      case '/hr/attendance/templates': return 'H.R Attendance • Templates';
+      case '/hr/attendance/holidays': return 'H.R Attendance • Holidays';
+      case '/hr/attendance/leaves': return 'H.R Attendance • Leaves';
+      case '/hr/attendance/payroll': return 'H.R Attendance • Payroll';
       case '/hr/recruitment': return 'Recruitment';
       case '/hr/performance': return 'Performance';
       case '/hr/payroll': return 'Payroll';
@@ -44,6 +50,7 @@ export default function TopHeader() {
       case '/complete-profile': return 'Profile Setup';
       case '/profile': return 'My Profile';
       default:
+        if (path.startsWith('/hr/attendance/user/')) return 'User Attendance Portfolio';
         if (path.startsWith('/users/')) return 'User Details';
         return '';
     }
